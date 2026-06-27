@@ -1,0 +1,69 @@
+:root {
+  /* Colors — dark theme (default) */
+  --color-bg: #0f1117;
+  --color-surface: #1a1d27;
+  --color-surface-2: #22263a;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text: #e8eaf0;
+  --color-text-muted: #7b8099;
+  --color-accent: #6c8ef5;
+  --color-accent-hover: #8aa3ff;
+  --color-success: #4caf82;
+  --color-danger: #e05c5c;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', monospace;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-clock: 72px;
+
+  /* Layout */
+  --panel-width: 300px;
+  --portrait-row-height: 140px;
+  --library-strip-height: 110px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+}
+
+[data-theme='light'] {
+  --color-bg: #f0f2f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #e8ebf4;
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-text: #1a1d27;
+  --color-text-muted: #6b7280;
+  --color-accent: #4a6cf7;
+  --color-accent-hover: #3a5ce5;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --color-bg: #f0f2f8;
+    --color-surface: #ffffff;
+    --color-surface-2: #e8ebf4;
+    --color-border: rgba(0, 0, 0, 0.08);
+    --color-text: #1a1d27;
+    --color-text-muted: #6b7280;
+    --color-accent: #4a6cf7;
+    --color-accent-hover: #3a5ce5;
+  }
+}

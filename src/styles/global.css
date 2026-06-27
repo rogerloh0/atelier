@@ -1,0 +1,485 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; width: 100%; overflow: hidden; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+}
+
+/* ── App grid ────────────────────────────────────────────────────────────── */
+
+#app {
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr var(--panel-width);
+  grid-template-rows: 1fr;
+  height: 100vh;
+  transition: height var(--transition-base);
+}
+
+body.edit-mode #app {
+  height: calc(100vh - var(--library-strip-height));
+}
+
+/* ── Column zones (left / right) ─────────────────────────────────────────── */
+
+.col-zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  background: transparent;
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+}
+
+body.edit-mode .col-zone {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Center area ─────────────────────────────────────────────────────────── */
+
+#center-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-6);
+  gap: var(--space-8);
+  overflow: hidden;
+}
+
+/* ── Greeting ────────────────────────────────────────────────────────────── */
+
+#greeting-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+#greeting-text {
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+#greeting-date {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  font-weight: 300;
+}
+
+/* ── Search ──────────────────────────────────────────────────────────────── */
+
+#search-form { width: 100%; max-width: 480px; margin-top: var(--space-2); }
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 10px var(--space-5);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-wrap:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(108, 142, 245, 0.15);
+}
+
+.search-icon { color: var(--color-text-muted); flex-shrink: 0; }
+
+#search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-family: inherit;
+  outline: none;
+}
+
+#search-input::placeholder { color: var(--color-text-muted); }
+
+/* ── Center rows (2 configurable rows below greeting) ────────────────────── */
+
+#center-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.center-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* ── Slots ───────────────────────────────────────────────────────────────── */
+
+.slot {
+  border-radius: var(--radius-md);
+  min-height: 80px;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Hide empty slots outside edit mode */
+.slot:empty { display: none; }
+
+/* Show empty slots as dashed boxes in edit mode */
+body.edit-mode .slot:empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  border: 1.5px dashed var(--color-border);
+}
+
+body.edit-mode .slot:empty::after { content: 'Drop here'; }
+
+.slot.drag-over {
+  border-color: var(--color-accent) !important;
+  background: rgba(108, 142, 245, 0.08) !important;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* ── Right area (right col + settings share same space) ──────────────────── */
+
+#right-area {
+  position: relative;
+  overflow: hidden;
+}
+
+#zone-right {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Settings panel (slides in from right over right col) ────────────────── */
+
+.settings-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--transition-base);
+}
+
+.settings-panel.open { transform: translateX(0); }
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.settings-header h2 { font-size: var(--text-lg); font-weight: 600; }
+
+.settings-header button {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 18px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.settings-header button:hover { color: var(--color-text); }
+
+#settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ── Portrait rows (hidden in landscape) ─────────────────────────────────── */
+
+#portrait-top, #portrait-bottom { display: none; }
+
+.row-zone {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+  overflow-x: auto;
+  scrollbar-width: none;
+  height: 100%;
+}
+
+.row-zone::-webkit-scrollbar { display: none; }
+
+body.edit-mode .row-zone {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.row-zone .slot { min-width: 180px; flex-shrink: 0; }
+
+/* ── Portrait orientation ────────────────────────────────────────────────── */
+
+@media (orientation: portrait) {
+  /* Body becomes a flex column; portrait rows above and below #app */
+  html, body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #portrait-top, #portrait-bottom {
+    display: flex;
+    flex-shrink: 0;
+    width: 100%;
+    height: var(--portrait-row-height);
+  }
+
+  #portrait-top .row-zone,
+  #portrait-bottom .row-zone {
+    flex: 1;
+    width: 100%;
+  }
+
+  #app {
+    flex: 1;
+    min-height: 0;
+    height: auto;          /* override 100vh */
+    grid-template-columns: 1fr;
+  }
+
+  /* Hide landscape columns in portrait */
+  #zone-left, #right-area { display: none; }
+
+  body.edit-mode #portrait-bottom {
+    margin-bottom: var(--library-strip-height);
+  }
+
+  /* Settings in portrait: slides up from bottom */
+  .settings-panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: 60vh;
+    transform: translateY(100%);
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .settings-panel.open { transform: translateY(0); }
+}
+
+/* ── UI chrome buttons ───────────────────────────────────────────────────── */
+
+.ui-btn {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-family: inherit;
+  transition: color var(--transition-fast), background var(--transition-fast),
+              border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ui-btn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+}
+
+#settings-btn { bottom: var(--space-5); right: var(--space-5); }
+
+.customize-btn {
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: var(--space-2);
+}
+
+.customize-btn[aria-pressed='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: rgba(108, 142, 245, 0.1);
+}
+
+body.edit-mode .customize-btn {
+  bottom: calc(var(--library-strip-height) + var(--space-3));
+}
+
+/* ── Library strip ───────────────────────────────────────────────────────── */
+
+#library-strip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--library-strip-height);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  transform: translateY(100%);
+  transition: transform var(--transition-base);
+  z-index: 40;
+  backdrop-filter: blur(8px);
+}
+
+body.edit-mode #library-strip { transform: translateY(0); }
+
+#library-chips {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: var(--space-2) 0;
+}
+
+#library-chips::-webkit-scrollbar { display: none; }
+
+.lib-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast),
+              opacity var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.lib-chip:active { cursor: grabbing; }
+
+.lib-chip.is-placed {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lib-chip.dragging { opacity: 0.5; }
+
+#library-trash {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+              background var(--transition-fast);
+}
+
+#library-trash.drag-over {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: rgba(224, 92, 92, 0.08);
+}
+
+/* ── Module cards (inside slots) ─────────────────────────────────────────── */
+
+.module-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+}
+
+.drag-handle {
+  display: none;
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  color: var(--color-text-muted);
+  cursor: grab;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px;
+  z-index: 5;
+}
+
+.drag-handle:active { cursor: grabbing; }
+body.edit-mode .drag-handle { display: block; }
+
+.module-body { padding: var(--space-3) var(--space-4); height: 100%; }
+
+/* ── Settings sections ───────────────────────────────────────────────────── */
+
+.settings-section-title {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+/* ── Misc ────────────────────────────────────────────────────────────────── */
+
+.hidden { display: none !important; }
+
+button { font-family: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
