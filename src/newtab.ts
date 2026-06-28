@@ -13,6 +13,11 @@ import { rssFeedModule } from './modules/rss-feed/index.ts'
 import { cryptoTickerModule } from './modules/crypto-ticker/index.ts'
 import { recentlyClosedModule } from './modules/recently-closed/index.ts'
 import { bookmarksModule } from './modules/bookmarks/index.ts'
+import { taskListModule } from './modules/task-list/index.ts'
+import { quickNoteModule } from './modules/quick-note/index.ts'
+import { systemStatusModule } from './modules/system-status/index.ts'
+import { googleCalendarModule } from './modules/google-calendar/index.ts'
+import { gmailModule } from './modules/gmail/index.ts'
 import type { DashboardModule } from './modules/_base.ts'
 
 const allModules: DashboardModule[] = [
@@ -27,6 +32,11 @@ const allModules: DashboardModule[] = [
   cryptoTickerModule,
   recentlyClosedModule,
   bookmarksModule,
+  taskListModule,
+  quickNoteModule,
+  systemStatusModule,
+  googleCalendarModule,
+  gmailModule,
 ]
 
 async function init() {
