@@ -5,12 +5,18 @@ import { renderGreetingArea } from './modules/daily-quote/index.ts'
 import { clockModule } from './modules/clock/index.ts'
 import { speedDialModule } from './modules/speed-dial/index.ts'
 import { dailyQuoteModule } from './modules/daily-quote/index.ts'
+import { habitTrackerModule } from './modules/habit-tracker/index.ts'
+import { focusTimerModule } from './modules/focus-timer/index.ts'
+import { worldClockModule } from './modules/world-clock/index.ts'
 import type { DashboardModule } from './modules/_base.ts'
 
 const allModules: DashboardModule[] = [
   clockModule,
   speedDialModule,
   dailyQuoteModule,
+  habitTrackerModule,
+  focusTimerModule,
+  worldClockModule,
 ]
 
 async function init() {
