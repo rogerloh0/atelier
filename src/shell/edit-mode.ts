@@ -18,6 +18,33 @@ let drag: DragState | null = null
 let editActive = false
 let registeredModules: DashboardModule[] = []
 
+// ── Drag ghost ────────────────────────────────────────────────────────────
+
+let dragGhost: HTMLElement | null = null
+let ghostOffsetX = 0
+let ghostOffsetY = 0
+
+function createGhost(source: HTMLElement, clientX: number, clientY: number): void {
+  const rect = source.getBoundingClientRect()
+  ghostOffsetX = clientX - rect.left
+  ghostOffsetY = clientY - rect.top
+
+  const ghost = source.cloneNode(true) as HTMLElement
+  ghost.style.cssText =
+    `position:fixed;pointer-events:none;z-index:9999;` +
+    `width:${rect.width}px;height:${rect.height}px;` +
+    `left:${rect.left}px;top:${rect.top}px;margin:0;` +
+    `opacity:0.92;box-shadow:0 8px 28px rgba(0,0,0,0.35);` +
+    `transform:rotate(2deg) scale(1.03);transition:none;border-radius:inherit;`
+  document.body.appendChild(ghost)
+  dragGhost = ghost
+}
+
+function removeGhost(): void {
+  dragGhost?.remove()
+  dragGhost = null
+}
+
 // ── Public API ────────────────────────────────────────────────────────────
 
 export function initEditMode(modules: DashboardModule[]): void {
@@ -27,6 +54,7 @@ export function initEditMode(modules: DashboardModule[]): void {
 
   // Event delegation: one listener for all drag handles (current + future)
   document.addEventListener('dragstart', onDelegatedDragStart)
+  document.addEventListener('drag', onDelegatedDragMove)
   document.addEventListener('dragend', onDelegatedDragEnd)
   document.addEventListener('dragover', onDelegatedDragOver)
   document.addEventListener('dragleave', onDelegatedDragLeave)
@@ -73,6 +101,13 @@ function renderLibraryChips(): void {
 
 // ── Delegated drag event handlers ─────────────────────────────────────────
 
+function suppressNativeGhost(e: DragEvent): void {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1
+  canvas.height = 1
+  e.dataTransfer!.setDragImage(canvas, 0, 0)
+}
+
 function onDelegatedDragStart(e: DragEvent): void {
   const target = e.target as HTMLElement
 
@@ -82,6 +117,8 @@ function onDelegatedDragStart(e: DragEvent): void {
     drag = { moduleId: chip.dataset['moduleId']!, sourceType: 'library' }
     chip.classList.add('dragging')
     e.dataTransfer!.effectAllowed = 'move'
+    suppressNativeGhost(e)
+    createGhost(chip, e.clientX, e.clientY)
     return
   }
 
@@ -98,7 +135,15 @@ function onDelegatedDragStart(e: DragEvent): void {
     }
     card.style.opacity = '0.4'
     e.dataTransfer!.effectAllowed = 'move'
+    suppressNativeGhost(e)
+    createGhost(card, e.clientX, e.clientY)
   }
+}
+
+function onDelegatedDragMove(e: DragEvent): void {
+  if (!dragGhost || (e.clientX === 0 && e.clientY === 0)) return
+  dragGhost.style.left = `${e.clientX - ghostOffsetX}px`
+  dragGhost.style.top = `${e.clientY - ghostOffsetY}px`
 }
 
 function onDelegatedDragEnd(e: DragEvent): void {
@@ -108,6 +153,7 @@ function onDelegatedDragEnd(e: DragEvent): void {
   if (card) card.style.opacity = ''
   drag = null
   clearDragHighlights()
+  removeGhost()
 }
 
 function onDelegatedDragOver(e: DragEvent): void {
@@ -147,6 +193,7 @@ function onDelegatedDragLeave(e: DragEvent): void {
 
 async function onDelegatedDrop(e: DragEvent): Promise<void> {
   if (!drag || !editActive) return
+  removeGhost()
   const target = e.target as HTMLElement
   const slotEl = target.closest<HTMLElement>('.slot')
   const trashEl = target.closest<HTMLElement>('#library-trash')
