@@ -52,7 +52,8 @@ export function initEditMode(modules: DashboardModule[]): void {
   document.getElementById('customize-btn')!
     .addEventListener('click', () => toggleEditMode())
 
-  // Event delegation: one listener for all drag handles (current + future)
+  // Event delegation: one listener for remove buttons and drag handles
+  document.addEventListener('click', onDelegatedClick)
   document.addEventListener('dragstart', onDelegatedDragStart)
   document.addEventListener('drag', onDelegatedDragMove)
   document.addEventListener('dragend', onDelegatedDragEnd)
@@ -100,6 +101,18 @@ function renderLibraryChips(): void {
 }
 
 // ── Delegated drag event handlers ─────────────────────────────────────────
+
+async function onDelegatedClick(e: MouseEvent): Promise<void> {
+  if (!editActive) return
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('.module-remove-btn')
+  if (!btn) return
+  const card = btn.closest<HTMLElement>('.module-card')
+  if (!card) return
+  const zone = card.dataset['zone'] as ZoneId
+  const index = Number(card.dataset['index'])
+  await removeFromSlot(zone, index)
+  renderLibraryChips()
+}
 
 function suppressNativeGhost(e: DragEvent): void {
   const canvas = document.createElement('canvas')

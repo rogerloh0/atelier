@@ -206,6 +206,12 @@ function createModuleCard(mod: DashboardModule, zone: ZoneId, index: number): HT
   handle.setAttribute('aria-hidden', 'true')
   card.appendChild(handle)
 
+  const removeBtn = document.createElement('button')
+  removeBtn.className = 'module-remove-btn'
+  removeBtn.setAttribute('aria-label', `Remove ${mod.meta.label}`)
+  removeBtn.textContent = '×'
+  card.appendChild(removeBtn)
+
   const body = document.createElement('div')
   body.className = 'module-body'
   card.appendChild(body)

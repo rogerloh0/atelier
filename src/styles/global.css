@@ -459,6 +459,30 @@ body.edit-mode #library-strip { transform: translateY(0); }
 .drag-handle:active { cursor: grabbing; }
 body.edit-mode .drag-handle { display: block; }
 
+.module-remove-btn {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  z-index: 5;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+body.edit-mode .module-remove-btn { display: flex; }
+.module-remove-btn:hover { background: var(--color-danger); color: #fff; }
+
 .module-body { padding: var(--space-3) var(--space-4); height: 100%; }
 
 /* ── Settings sections ───────────────────────────────────────────────────── */
@@ -490,5 +514,30 @@ button { font-family: inherit; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Portrait overrides — must come after landscape rules to win the cascade */
+@media (orientation: portrait) {
+  /* Carve space at the bottom of the flex column for the customize button */
+  body {
+    padding-bottom: 60px;
+  }
+
+  /* Sit the button in that carved space */
+  .customize-btn {
+    bottom: var(--space-3);
+  }
+
+  /* In edit mode: library strip (110px) + button zone (60px) */
+  body.edit-mode {
+    padding-bottom: calc(var(--library-strip-height) + 60px);
+  }
+  body.edit-mode .customize-btn {
+    bottom: calc(var(--library-strip-height) + var(--space-3));
+  }
+  /* Use body padding instead of margin-bottom to keep bottom row above library strip */
+  body.edit-mode #portrait-bottom {
+    margin-bottom: 0;
   }
 }
