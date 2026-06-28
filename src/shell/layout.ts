@@ -119,7 +119,12 @@ export function renderZone(zone: ZoneId): void {
 
     slotEl.innerHTML = ''
     slotEl.appendChild(createModuleCard(mod, zone, i))
-    mod.render(slotEl.querySelector<HTMLElement>('.module-body')!)
+    try {
+      mod.render(slotEl.querySelector<HTMLElement>('.module-body')!)
+    } catch (err) {
+      console.error(`[layout] Failed to render module "${moduleId}":`, err)
+      slotEl.innerHTML = ''
+    }
   })
 }
 
@@ -165,17 +170,17 @@ function generateColumnSlots(maxSlots: number): void {
     for (let i = 0; i < maxSlots; i++) host.appendChild(makeSlotEl(zone, i))
   }
 
-  // Portrait: horizontal rows above/below center (3 slots each)
-  const rowDefs: Array<{ hostId: string; zone: PortraitZoneId; count: number }> = [
-    { hostId: 'zone-module-top', zone: 'module-top', count: 3 },
-    { hostId: 'zone-module-bottom', zone: 'module-bottom', count: 3 },
+  // Portrait: horizontal rows above/below center
+  const rowDefs: Array<{ hostId: string; zone: PortraitZoneId }> = [
+    { hostId: 'zone-module-top', zone: 'module-top' },
+    { hostId: 'zone-module-bottom', zone: 'module-bottom' },
   ]
-  for (const { hostId, zone, count } of rowDefs) {
+  for (const { hostId, zone } of rowDefs) {
     const host = document.getElementById(hostId)
     if (!host) continue
-    while (layout.portrait[zone].length < count) layout.portrait[zone].push(null)
+    while (layout.portrait[zone].length < maxSlots) layout.portrait[zone].push(null)
     host.innerHTML = ''
-    for (let i = 0; i < count; i++) host.appendChild(makeSlotEl(zone, i))
+    for (let i = 0; i < maxSlots; i++) host.appendChild(makeSlotEl(zone, i))
   }
 }
 
@@ -206,6 +211,11 @@ function createModuleCard(mod: DashboardModule, zone: ZoneId, index: number): HT
   card.appendChild(body)
 
   return card
+}
+
+export function applyMaxSlots(maxSlots: number): void {
+  generateColumnSlots(maxSlots)
+  renderAllZones()
 }
 
 // ── Reset (for testing/dev) ───────────────────────────────────────────────

@@ -8,6 +8,11 @@ import { dailyQuoteModule } from './modules/daily-quote/index.ts'
 import { habitTrackerModule } from './modules/habit-tracker/index.ts'
 import { focusTimerModule } from './modules/focus-timer/index.ts'
 import { worldClockModule } from './modules/world-clock/index.ts'
+import { weatherModule } from './modules/weather/index.ts'
+import { rssFeedModule } from './modules/rss-feed/index.ts'
+import { cryptoTickerModule } from './modules/crypto-ticker/index.ts'
+import { recentlyClosedModule } from './modules/recently-closed/index.ts'
+import { bookmarksModule } from './modules/bookmarks/index.ts'
 import type { DashboardModule } from './modules/_base.ts'
 
 const allModules: DashboardModule[] = [
@@ -17,6 +22,11 @@ const allModules: DashboardModule[] = [
   habitTrackerModule,
   focusTimerModule,
   worldClockModule,
+  weatherModule,
+  rssFeedModule,
+  cryptoTickerModule,
+  recentlyClosedModule,
+  bookmarksModule,
 ]
 
 async function init() {

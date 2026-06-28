@@ -63,7 +63,7 @@ export const defaultLayout: LayoutConfig = {
 
 export async function getLayout(): Promise<LayoutConfig> {
   return new Promise((resolve) => {
-    chrome.storage.sync.get('layout', (result) => {
+    chrome.storage.local.get('layout', (result) => {
       const saved = result['layout'] as Partial<LayoutConfig> | undefined
       if (!saved) { resolve(structuredClone(defaultLayout)); return }
       resolve({
@@ -75,8 +75,11 @@ export async function getLayout(): Promise<LayoutConfig> {
 }
 
 export async function setLayout(layout: LayoutConfig): Promise<void> {
-  return new Promise((resolve) => {
-    chrome.storage.sync.set({ layout }, resolve)
+  return new Promise((resolve, reject) => {
+    chrome.storage.local.set({ layout }, () => {
+      if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message))
+      else resolve()
+    })
   })
 }
 

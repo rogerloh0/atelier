@@ -1,5 +1,5 @@
 import { getSettings, setSettings } from '../../lib/storage.ts'
-import { applyTheme, resetLayout } from '../layout.ts'
+import { applyTheme, resetLayout, applyMaxSlots } from '../layout.ts'
 
 export function initSettings(): void {
   const panel = document.getElementById('settings-panel')!
@@ -45,8 +45,10 @@ async function renderSettingsContent(): Promise<void> {
   ]))
 
   container.appendChild(section('Layout', [
-    numberInput('Max modules per column', s.maxSlotsPerColumn, 1, 10,
-      (v) => setSettings({ maxSlotsPerColumn: v })),
+    numberInput('Max modules per column', s.maxSlotsPerColumn, 1, 10, async (v) => {
+      await setSettings({ maxSlotsPerColumn: v })
+      applyMaxSlots(v)
+    }),
   ]))
 
   container.appendChild(section('Data', [

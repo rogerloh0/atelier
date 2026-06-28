@@ -46,16 +46,9 @@
         </div>
       </main>
 
-      <!-- Right column + Settings panel (landscape, share same space) -->
+      <!-- Right column (landscape only) -->
       <div id="right-area">
         <div id="zone-right" class="col-zone" data-zone="right"></div>
-        <div id="settings-panel" class="settings-panel" aria-label="Settings" role="dialog">
-          <div class="settings-header">
-            <h2>Settings</h2>
-            <button id="settings-close" aria-label="Close settings">✕</button>
-          </div>
-          <div id="settings-content"></div>
-        </div>
       </div>
 
     </div>
@@ -63,6 +56,15 @@
     <!-- ── Portrait bottom row (hidden in landscape, shown below center) ───── -->
     <div id="portrait-bottom">
       <div id="zone-module-bottom" class="row-zone" data-zone="module-bottom"></div>
+    </div>
+
+    <!-- ── Settings panel (fixed, works in both orientations) ──────────────── -->
+    <div id="settings-panel" class="settings-panel" aria-label="Settings" role="dialog">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button id="settings-close" aria-label="Close settings">✕</button>
+      </div>
+      <div id="settings-content"></div>
     </div>
 
     <!-- ── UI chrome ──────────────────────────────────────────────────────── -->
