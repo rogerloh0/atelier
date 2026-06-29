@@ -1,4 +1,4 @@
-import { getSettings, setSettings, getSyncItem, setSyncItem } from '../../lib/storage.ts'
+import { getSettings, setSettings } from '../../lib/storage.ts'
 import { applyTheme, resetLayout, applyMaxSlots } from '../layout.ts'
 
 export function initSettings(): void {
@@ -49,20 +49,6 @@ async function renderSettingsContent(): Promise<void> {
       await setSettings({ maxSlotsPerColumn: v })
       applyMaxSlots(v)
     }),
-  ]))
-
-  const googleClientId = (await getSyncItem<string>('google-client-id')) ?? ''
-  container.appendChild(section('Google', [
-    textInput('OAuth Client ID', googleClientId, 'paste your client_id here', async (v) => {
-      await setSyncItem('google-client-id', v.trim())
-    }),
-    (() => {
-      const hint = document.createElement('p')
-      hint.style.cssText = 'font-size:11px;color:var(--color-text-muted);line-height:1.5;margin:4px 0 0;'
-      hint.innerHTML =
-        'Create a <em>Chrome Extension</em> OAuth app in Google Cloud Console, add your extension ID as an authorized origin. Enables Calendar and Gmail modules.'
-      return hint
-    })(),
   ]))
 
   container.appendChild(section('Data', [

@@ -3,7 +3,7 @@
     "target": "ESNext",
     "module": "ESNext",
     "lib": ["ESNext", "DOM"],
-    "types": ["vite/client", "chrome"],
+    "types": ["vite/client", "chrome", "node"],
     "skipLibCheck": true,
 
     /* Bundler mode */

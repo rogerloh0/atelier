@@ -1,7 +1,5 @@
 import type { DashboardModule, ModuleMeta } from '../_base.ts'
-import { getLocalItem, setLocalItem, getSyncItem } from '../../lib/storage.ts'
-
-const TOKEN_KEY = 'google-token-gmail'
+import { getGoogleToken, revokeGoogleToken } from '../../lib/google-auth.ts'
 
 interface GmailMessage {
   id: string
@@ -9,49 +7,6 @@ interface GmailMessage {
   payload?: {
     headers?: Array<{ name: string; value: string }>
   }
-}
-
-async function getToken(): Promise<string | null> {
-  const stored = await getLocalItem<{ token: string; expiry: number }>(TOKEN_KEY)
-  if (stored && stored.expiry > Date.now() + 60_000) return stored.token
-  return null
-}
-
-async function saveToken(token: string, expiresInSec: number): Promise<void> {
-  await setLocalItem(TOKEN_KEY, { token, expiry: Date.now() + expiresInSec * 1000 })
-}
-
-async function revokeToken(): Promise<void> {
-  const stored = await getLocalItem<{ token: string }>(TOKEN_KEY)
-  if (stored?.token) {
-    fetch(`https://oauth2.googleapis.com/revoke?token=${stored.token}`, { method: 'POST' }).catch(() => {})
-  }
-  await setLocalItem(TOKEN_KEY, null)
-}
-
-async function signIn(clientId: string): Promise<string | null> {
-  const extId = chrome.runtime.id
-  const redirectUri = `https://${extId}.chromiumapp.org/oauth2`
-  const scopes = encodeURIComponent('https://www.googleapis.com/auth/gmail.readonly')
-  const url =
-    `https://accounts.google.com/o/oauth2/v2/auth` +
-    `?client_id=${encodeURIComponent(clientId)}` +
-    `&response_type=token` +
-    `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-    `&scope=${scopes}` +
-    `&prompt=consent`
-
-  return new Promise((resolve) => {
-    chrome.identity.launchWebAuthFlow({ url, interactive: true }, async (responseUrl) => {
-      if (chrome.runtime.lastError || !responseUrl) { resolve(null); return }
-      const hash = new URL(responseUrl).hash.slice(1)
-      const params = new URLSearchParams(hash)
-      const token = params.get('access_token')
-      const expiresIn = Number(params.get('expires_in') ?? 3600)
-      if (token) { await saveToken(token, expiresIn); resolve(token) }
-      else resolve(null)
-    })
-  })
 }
 
 class GmailModule implements DashboardModule {
@@ -76,33 +31,20 @@ class GmailModule implements DashboardModule {
     const c = this._container
     if (!c) return
 
-    const clientId = await getSyncItem<string>('google-client-id')
-    if (!clientId) { this._showSetup(c); return }
-
-    const token = await getToken()
-    if (!token) { this._showConnect(c, clientId); return }
+    const token = await getGoogleToken(false)
+    if (!token) { this._showConnect(c); return }
 
     this._showLoading(c)
     const result = await this._fetchMessages(token)
     if (result === null) {
-      await setLocalItem(TOKEN_KEY, null)
-      this._showConnect(c, clientId)
+      await revokeGoogleToken()
+      this._showConnect(c)
       return
     }
     this._showMessages(c, result.total, result.messages)
   }
 
-  private _showSetup(c: HTMLElement): void {
-    c.innerHTML = ''
-    const msg = document.createElement('div')
-    msg.style.cssText = 'font-size:12px;color:var(--color-text-muted);line-height:1.6;'
-    msg.innerHTML =
-      'To use Gmail, enter your Google OAuth <strong style="color:var(--color-text)">Client ID</strong> in ' +
-      '<strong style="color:var(--color-text)">Settings → Google</strong>.'
-    c.appendChild(msg)
-  }
-
-  private _showConnect(c: HTMLElement, clientId: string): void {
+  private _showConnect(c: HTMLElement): void {
     c.innerHTML = ''
     const wrap = document.createElement('div')
     wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;'
@@ -115,9 +57,14 @@ class GmailModule implements DashboardModule {
     btn.addEventListener('click', async () => {
       btn.textContent = 'Connecting…'
       btn.disabled = true
-      const token = await signIn(clientId)
-      if (token) this._load()
-      else { btn.textContent = 'Connect Gmail'; btn.disabled = false }
+      try {
+        const token = await getGoogleToken(true)
+        if (token) this._load()
+        else { btn.textContent = 'Connect Gmail'; btn.disabled = false }
+      } catch {
+        btn.textContent = 'Connect Gmail'
+        btn.disabled = false
+      }
     })
     wrap.appendChild(icon)
     wrap.appendChild(btn)
@@ -175,7 +122,7 @@ class GmailModule implements DashboardModule {
     const signOut = document.createElement('button')
     signOut.textContent = 'Sign out'
     signOut.style.cssText = 'background:none;border:none;color:var(--color-text-muted);cursor:pointer;font-size:11px;font-family:inherit;'
-    signOut.addEventListener('click', async () => { await revokeToken(); this._load() })
+    signOut.addEventListener('click', async () => { await revokeGoogleToken(); this._load() })
     header.appendChild(title)
     header.appendChild(signOut)
     c.appendChild(header)
@@ -191,7 +138,6 @@ class GmailModule implements DashboardModule {
         const from = headers.find((h) => h.name === 'From')?.value ?? '(unknown)'
         const subject = headers.find((h) => h.name === 'Subject')?.value ?? '(No subject)'
         const senderName = from.includes('<') ? from.split('<')[0].trim().replace(/^"|"$/g, '') : from
-
         const gmailLink = `https://mail.google.com/mail/u/0/#inbox/${msg.id}`
 
         const row = document.createElement('a')
