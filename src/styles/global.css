@@ -125,7 +125,7 @@ body.edit-mode .col-zone {
 
 .center-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
   width: 100%;
 }

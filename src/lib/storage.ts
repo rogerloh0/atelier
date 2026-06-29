@@ -37,8 +37,8 @@ export async function setSettings(patch: Partial<Settings>): Promise<void> {
 
 // ── Layout config (slot assignments per orientation) ────────────────────────
 
-export type LandscapeZoneId = 'left' | 'right' | 'center-r1' | 'center-r2'
-export type PortraitZoneId = 'center-r1' | 'center-r2' | 'module-top' | 'module-bottom'
+export type LandscapeZoneId = 'left' | 'right' | 'center-r0' | 'center-r1' | 'center-r2'
+export type PortraitZoneId = 'center-r0' | 'center-r1' | 'center-r2' | 'module-top' | 'module-bottom'
 export type ZoneId = LandscapeZoneId | PortraitZoneId
 
 export interface LayoutConfig {
@@ -50,12 +50,14 @@ export const defaultLayout: LayoutConfig = {
   landscape: {
     left: ['clock', 'speed-dial', null, null],
     right: [null, null, null, null],
-    'center-r1': ['daily-quote', null],
-    'center-r2': [null, null],
+    'center-r0': [null, null, null, null],
+    'center-r1': ['daily-quote', null, null, null],
+    'center-r2': [null, null, null, null],
   },
   portrait: {
-    'center-r1': ['daily-quote', null],
-    'center-r2': [null, null],
+    'center-r0': [null, null, null, null],
+    'center-r1': ['daily-quote', null, null, null],
+    'center-r2': [null, null, null, null],
     'module-top': ['clock', 'speed-dial', null],
     'module-bottom': [null, null, null],
   },

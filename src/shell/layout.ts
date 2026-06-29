@@ -141,12 +141,12 @@ function detectOrientation(): 'landscape' | 'portrait' {
 
 function activeZones(): ZoneId[] {
   return currentOrientation === 'landscape'
-    ? ['left', 'right', 'center-r1', 'center-r2']
-    : ['center-r1', 'center-r2', 'module-top', 'module-bottom']
+    ? ['left', 'right', 'center-r0', 'center-r1', 'center-r2']
+    : ['center-r0', 'center-r1', 'center-r2', 'module-top', 'module-bottom']
 }
 
 function zoneSlots(zone: ZoneId): (string | null)[] {
-  if (zone === 'left' || zone === 'right' || zone === 'center-r1' || zone === 'center-r2') {
+  if (zone === 'left' || zone === 'right' || zone === 'center-r0' || zone === 'center-r1' || zone === 'center-r2') {
     return layout.landscape[zone as LandscapeZoneId]
   }
   return layout.portrait[zone as PortraitZoneId]
