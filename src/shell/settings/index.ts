@@ -1,6 +1,6 @@
 import { getSettings, setSettings } from '../../lib/storage.ts'
 import { applyTheme, resetLayout, applyMaxSlots } from '../layout.ts'
-import { uiSection, uiCheckbox, uiTextInput, uiNumberInput, uiDangerBtn } from '../../lib/settings-ui.ts'
+import { uiSection, uiTextInput, uiNumberInput, uiDangerBtn } from '../../lib/settings-ui.ts'
 
 export function initSettings(): void {
   const panel = document.getElementById('settings-panel')!
@@ -29,12 +29,6 @@ async function renderSettingsContent(): Promise<void> {
 
   container.appendChild(uiSection('Appearance', [
     themePicker(s.theme),
-  ]))
-
-  container.appendChild(uiSection('Clock', [
-    uiCheckbox('12-hour format', s.clock12h, (v) => setSettings({ clock12h: v })),
-    uiCheckbox('Show seconds', s.clockShowSeconds, (v) => setSettings({ clockShowSeconds: v })),
-    uiCheckbox('Show date', s.clockShowDate, (v) => setSettings({ clockShowDate: v })),
   ]))
 
   container.appendChild(uiSection('Greeting', [
