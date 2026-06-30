@@ -11,4 +11,5 @@ export interface DashboardModule {
   render(container: HTMLElement): void
   refresh?(): void | Promise<void>
   destroy(): void
+  renderSettings?(container: HTMLElement): void
 }

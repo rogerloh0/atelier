@@ -76,7 +76,10 @@ function toggleEditMode(): void {
   const btn = document.getElementById('customize-btn')!
   btn.setAttribute('aria-pressed', String(editActive))
   document.getElementById('library-strip')!.setAttribute('aria-hidden', String(!editActive))
-  if (editActive) renderLibraryChips()
+  if (editActive) {
+    document.querySelectorAll('.module-card.flipped').forEach((el) => el.classList.remove('flipped'))
+    renderLibraryChips()
+  }
 }
 
 // ── Library ───────────────────────────────────────────────────────────────

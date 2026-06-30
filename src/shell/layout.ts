@@ -3,6 +3,7 @@ import {
   getLayout, setLayout, getSettings, defaultLayout,
   type LayoutConfig, type LandscapeZoneId, type PortraitZoneId, type ZoneId,
 } from '../lib/storage.ts'
+import { createModuleCard } from './module-card.ts'
 
 // ── State ─────────────────────────────────────────────────────────────────
 
@@ -192,32 +193,6 @@ function makeSlotEl(zone: ZoneId, index: number): HTMLElement {
   return el
 }
 
-function createModuleCard(mod: DashboardModule, zone: ZoneId, index: number): HTMLElement {
-  const card = document.createElement('div')
-  card.className = 'module-card'
-  card.dataset['moduleId'] = mod.meta.id
-  card.dataset['zone'] = zone
-  card.dataset['index'] = String(index)
-
-  const handle = document.createElement('div')
-  handle.className = 'drag-handle'
-  handle.textContent = '⠿'
-  handle.draggable = true
-  handle.setAttribute('aria-hidden', 'true')
-  card.appendChild(handle)
-
-  const removeBtn = document.createElement('button')
-  removeBtn.className = 'module-remove-btn'
-  removeBtn.setAttribute('aria-label', `Remove ${mod.meta.label}`)
-  removeBtn.textContent = '×'
-  card.appendChild(removeBtn)
-
-  const body = document.createElement('div')
-  body.className = 'module-body'
-  card.appendChild(body)
-
-  return card
-}
 
 export function applyMaxSlots(maxSlots: number): void {
   generateColumnSlots(maxSlots)
