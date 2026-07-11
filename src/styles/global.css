@@ -252,6 +252,14 @@ body.edit-mode .row-zone {
 /* ── Portrait orientation ────────────────────────────────────────────────── */
 
 @media (orientation: portrait) {
+  /* Match portrait row slot size to center-row slot size: center slots are
+     (100vw - center-area padding - column gaps) / 4; row-zone adds back its
+     own vertical padding since slot height = row height minus that padding. */
+  :root {
+    --slot-size: calc((100vw - var(--space-6) * 2 - var(--space-3) * 3) / 4);
+    --portrait-row-height: calc(var(--slot-size) + var(--space-3) * 2);
+  }
+
   /* Body becomes a flex column; portrait rows above and below #app */
   html, body {
     display: flex;
